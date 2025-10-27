@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout Pembayaran</title>
+<style>
+    body { font-family: Arial; background: #fff3f8; padding: 20px; display: flex; justify-content: center; }
+    .container {
+        width: 100%; max-width: 420px; background: #fff; padding: 20px;
+        border-radius: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: relative;
+    }
+    .close-btn {
+        position: absolute; top: 12px; right: 12px;
+        background: #ff3285; width: 32px; height: 32px;
+        border-radius: 50%; color: #fff; border: none; cursor: pointer;
+        display: flex; justify-content: center; align-items: center;
+        font-size: 18px;
+    }
+    h2 { text-align: center; color:#ff3285; margin-bottom: 5px; }
+
+    table { width: 100%; margin-top: 15px; border-collapse: collapse; }
+    th, td { padding: 10px; text-align: center; border-bottom: 1px solid #eee; }
+    th { background: #ff80bb; color: #fff; }
+
+    .qty-btn {
+        background: #ff3285; border: none;
+        color: #fff; width: 28px; height: 28px;
+        border-radius: 50%; cursor: pointer;
+        font-size: 18px; line-height: 28px;
+    }
+
+    #qrcode {
+        display: block; margin: 25px auto;
+        width: 250px; height: 250px;
+        border-radius: 12px; border: 3px solid #ff3285;
+    }
+
+    .btn {
+        background: #00b386; padding: 14px;
+        color: #fff; border-radius: 8px;
+        display: block; text-align: center; margin-top: 20px;
+        font-size: 18px; text-decoration: none;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <button class="close-btn" onclick="window.location.href='index.html'">✕</button>
+
+    <h2>Checkout 🧾</h2>
+    <p style="text-align:center;color:#444;">Scan QR Code untuk melakukan pembayaran</p>
+
+    <table id="tabel-keranjang">
+        <tr>
+            <th>Produk</th>
+            <th>Harga</th>
+            <th>Qty</th>
+        </tr>
+    </table>
+
+    <h3 style="text-align:center;">
+        Total: Rp <span id="total">0</span>
+    </h3>
+
+    <img id="qrcode" src="/mochi/asset/qr.jpg">
+
+    <a class="btn" href="#" onclick="konfirmasi()">✅ Konfirmasi Pembayaran</a>
+
+</div>
+
+<script>
+let keranjang = JSON.parse(localStorage.getItem("keranjang")) || [];
+let tabel = document.getElementById("tabel-keranjang");
+let totalBox = document.getElementById("total");
+
+function render() {
+    tabel.innerHTML = `
+        <tr>
+            <th>Produk</th>
+            <th>Harga</th>
+            <th>Qty</th>
+        </tr>
+    `;
+
+    let total = 0;
+
+    keranjang.forEach((item, index) => {
+        total += item.harga * (item.qty || 1);
+
+        tabel.innerHTML += `
+        <tr>
+            <td>${item.nama}</td>
+            <td>Rp ${item.harga.toLocaleString('id-ID')}</td>
+            <td>
+                <button class="qty-btn" onclick="updateQty(${index}, -1)">−</button>
+                <span style="margin:0 8px;">${item.qty}</span>
+                <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+            </td>
+        </tr>`;
+    });
+
+    totalBox.textContent = total.toLocaleString("id-ID");
+    localStorage.setItem("keranjang", JSON.stringify(keranjang));
+}
+
+function updateQty(index, val) {
+    keranjang[index].qty += val;
+
+    if (keranjang[index].qty <= 0) {
+        keranjang.splice(index, 1);
+    }
+
+    render();
+}
+
+function konfirmasi() {
+    alert("Pembayaran berhasil!\nTerima kasih telah membeli Mochi Buah 🍡🥰");
+    localStorage.removeItem("keranjang");
+    window.location.href = "index.html";
+}
+
+if (keranjang.length > 0) {
+    keranjang = keranjang.map(i => ({...i, qty: i.qty || 1}));
+}
+render();
+</script>
+
+</body>
+</html>
